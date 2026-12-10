@@ -1,0 +1,24 @@
+title: Worksets
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Create worksets in a workshared project.
+
+  This tool allows you to:
+  - Review the worksets already in the project.
+  - Select preset names or enter custom names.
+  __________________________________
+  How-to:
+
+  -> Open a workshared project and click Worksets.
+  -> Select or add the names you need.
+  -> Click CREATE WORKSETS.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A
+context: doc-project

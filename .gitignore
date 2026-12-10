@@ -1,0 +1,24 @@
+# Local backups and generated Python files
+backup-*/
+__pycache__/
+*.py[cod]
+
+# Project-specific presets written by the tools
+layout_cache.json
+wall_settings.json
+
+# Local credentials, temporary files, and Revit deliverables
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.tmp
+~$*
+Thumbs.db
+Desktop.ini
+*.rvt
+*.rfa
+*.rte
+*.nwc
+*.nwd

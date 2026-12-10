@@ -1,0 +1,24 @@
+name: NWC Export
+tooltip: |
+  Version = 2.0
+  __________________________________
+  Description:
+
+  Export one or more 3D views to
+  Navisworks Cache (.nwc).
+
+  - Search and select 3D views.
+  - Set shared or internal coordinates.
+  - Preview filenames and review results.
+  __________________________________
+  How-to:
+
+  -> Select the views to export.
+  -> Set the folder, naming and options.
+  -> Click EXPORT NWC.
+  __________________________________
+  Last update:
+  - Batch export and updated BA Tools window.
+  __________________________________
+author: Bhanu Prakash A
+context: doc-project

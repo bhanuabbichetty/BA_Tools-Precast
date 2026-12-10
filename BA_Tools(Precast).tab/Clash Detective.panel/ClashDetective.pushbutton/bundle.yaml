@@ -1,0 +1,22 @@
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Find overlapping elements between two sets in the host model or in Revit links.
+
+  This tool allows you to:
+  - Inspect the pair in 3D and toggle Set A and Set B visibility.
+  - Record a review status and export CSV or HTML reports.
+  __________________________________
+  How-to:
+
+  -> Choose a preset or configure Sets A and B.
+  -> Click RUN CLASH TEST and select a clash.
+  -> Review it in 3D or export the report.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A

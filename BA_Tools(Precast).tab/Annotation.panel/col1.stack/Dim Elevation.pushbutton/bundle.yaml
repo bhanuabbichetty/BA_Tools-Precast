@@ -1,0 +1,23 @@
+title: "Dim Elevation"
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Add automatic dimension chains to the active assembly elevation or detail view.
+
+  This tool allows you to:
+  - Dimension the wall, openings, profile changes and visible connections.
+  - Use loop center references when available.
+  __________________________________
+  How-to:
+
+  -> Open an elevation or assembly detail view with the wall visible.
+  -> Click Dim Elevation.
+  -> Review the dimension chains in the active view.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A

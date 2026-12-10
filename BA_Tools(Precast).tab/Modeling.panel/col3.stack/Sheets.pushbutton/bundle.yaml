@@ -1,0 +1,26 @@
+title: Create Sheets
+tooltip: |
+  Version = 2.1
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Create sheets with the selected title block from manual entries or an Excel (.xlsx) list.
+
+  This tool allows you to:
+  - Preview imported sheet numbers and names.
+  - Save the sample Excel template for a new list.
+  __________________________________
+  How-to:
+
+  -> Select the title block.
+  -> Enter sheet details or load and review the Excel rows.
+  -> Click GENERATE SHEETS.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A
+context: doc-project
+min_revit_ver: 2019
+max_revit_ver: 2025

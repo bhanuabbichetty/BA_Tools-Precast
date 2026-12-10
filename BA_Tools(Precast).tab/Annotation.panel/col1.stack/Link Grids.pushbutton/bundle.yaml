@@ -1,0 +1,25 @@
+title: Grids from Link
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Create named Revit grids from a linked CAD or Revit model.
+
+  This tool allows you to:
+  - Review source grid names and duplicate checks before creation.
+  __________________________________
+  How-to:
+
+  -> Open a plan view and click Grids from Link.
+  -> Choose the source link and click READ GRIDS.
+  -> Review the preview and click CREATE GRIDS.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu
+context: doc-project
+engine:
+  clean: true

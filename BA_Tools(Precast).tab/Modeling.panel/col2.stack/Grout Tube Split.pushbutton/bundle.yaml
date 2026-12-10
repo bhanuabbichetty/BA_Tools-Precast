@@ -1,0 +1,25 @@
+title: Split insulation
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Split an insulated precast wall into Parts and define concrete zones in its insulation core.
+
+  This tool allows you to:
+  - Set clearances and depths for sleeves, dowels, edges and openings.
+  - Merge concrete Parts where possible and add final Parts to the existing assembly.
+  __________________________________
+  How-to:
+
+  -> Select an insulated wall or its assembly.
+  -> Open Split Insulation and review the values in millimetres.
+  -> Click CREATE PARTS.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+context: doc-project
+min_revit_version: 2025
+author: Bhanu Prakash A

@@ -1,0 +1,6 @@
+title: Create
+tooltip: Create assemblies using wall Comments, include hosted elements, and automatically align each new assembly origin using its erection mark. Uses the existing Origin button's reverse-direction rule. No separate Origin window.
+author: Bhanu Prakash A
+context: doc-project
+engine:
+  clean: true

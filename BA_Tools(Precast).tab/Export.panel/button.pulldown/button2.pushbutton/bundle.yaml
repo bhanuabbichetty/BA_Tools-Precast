@@ -1,0 +1,26 @@
+title: "Export CAD & PDF "
+tooltip: |
+  Version = 1.1
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Export selected sheets to DWG or PDF, or send them to a configured printer.
+
+  This tool allows you to:
+  - Choose export settings and an output folder.
+  - Configure printer, paper, orientation, copies and color for direct printing.
+  __________________________________
+  How-to:
+
+  -> Select sheets and choose an export format or Send to Printer.
+  -> Review the output folder or printer settings.
+  -> Run the export or print job.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  - [29.07.2026] - 1.1 Added direct printer output
+  - [16.01.2026] - 1.0 release
+  __________________________________
+author: Bhanu Prakash A
+context: doc-project

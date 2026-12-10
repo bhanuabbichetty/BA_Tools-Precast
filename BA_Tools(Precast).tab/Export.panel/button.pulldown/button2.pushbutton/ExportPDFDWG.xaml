@@ -1,0 +1,630 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BA-Tools"
+        Width="1000" Height="700"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        x:Name="MainWindow">
+
+    <Window.Resources>
+
+        <!-- ── Slim Scrollbar ── -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#0A0A12"/>
+            <Setter Property="Width" Value="5"/>
+        </Style>
+        <Style TargetType="ScrollViewer">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- ── Primary Button (Blue) ── -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#1976D2"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2196F3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Background" Value="#1C1C2C"/>
+                                <Setter Property="Foreground" Value="#404055"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Secondary Button (Dark outline) ── -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#1A1A2A"/>
+            <Setter Property="Foreground" Value="#A0A0C0"/>
+            <Setter Property="BorderBrush" Value="#1976D2"/>
+            <Setter Property="BorderThickness" Value="0.8"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#22223A"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#2196F3"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Close Button ── -->
+        <Style x:Key="CloseButton" TargetType="Button">
+            <Setter Property="Background" Value="#1A1A2A"/>
+            <Setter Property="Foreground" Value="#A0A0C0"/>
+            <Setter Property="BorderBrush" Value="#1976D2"/>
+            <Setter Property="BorderThickness" Value="0.8"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1976D2"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#2196F3"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Dark TextBox ── -->
+        <Style x:Key="DarkTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#0A0A12"/>
+            <Setter Property="Foreground" Value="#C8C8E8"/>
+            <Setter Property="BorderBrush" Value="#1976D2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CaretBrush" Value="#C8C8E8"/>
+        </Style>
+
+        <!-- ── Dark ComboBox ── -->
+        <Style x:Key="DarkComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="Black"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#1976D2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+
+        <!-- ── Sheet CheckBox ── -->
+        <Style x:Key="SheetCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#C8C8E8"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,3"/>
+        </Style>
+
+        <!-- ── Label Text ── -->
+        <Style x:Key="LabelText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#808090"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+
+        <!-- ── Section Label ── -->
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ══════════════════════════════════════════════════════
+         OUTER SHELL — full dark, no OS chrome, rounded
+    ════════════════════════════════════════════════════════ -->
+    <Border Background="#0A0A12"
+            CornerRadius="12"
+            BorderBrush="#0A0A12"
+            BorderThickness="0">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="58"/>
+                <RowDefinition Height="26"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="64"/>
+            </Grid.RowDefinitions>
+
+            <!-- ══════════════════════════════════════════
+                 ROW 0 — TITLE BAR
+            ══════════════════════════════════════════════ -->
+            <Border x:Name="headerDragArea"
+                    Grid.Row="0"
+                    Background="#0E0E1A"
+                    CornerRadius="12,12,0,0"
+                    BorderBrush="#1976D2"
+                    BorderThickness="0,0,0,1">
+                <Grid Margin="16,0,14,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="#1976D2"
+                            CornerRadius="8"
+                            Width="42" Height="42"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="BA"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontFamily="Segoe UI"/>
+                    </Border>
+
+                    <TextBlock Grid.Column="1"
+                               Text="PDF &amp; DWG EXPORT MANAGER"
+                               FontSize="18" FontWeight="Bold"
+                               Foreground="White" FontFamily="Segoe UI"
+                               VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
+
+                    <Button x:Name="btnClose"
+                            Grid.Column="2"
+                            Content="Close"
+                            Style="{StaticResource CloseButton}"
+                            VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- ══════════════════════════════════════════
+                 ROW 1 — SUBTITLE
+            ══════════════════════════════════════════════ -->
+            <TextBlock Grid.Row="1"
+                       Text="Export production and shop drawing sets to PDF, DWG and Printer"
+                       FontSize="12" FontFamily="Segoe UI"
+                       Foreground="#FFCDA2"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+            <!-- ══════════════════════════════════════════
+                 ROW 2 — MAIN CONTENT
+            ══════════════════════════════════════════════ -->
+            <Grid Grid.Row="2" Margin="16,8,16,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ─────────────────────────────────────────
+                     LEFT PANEL — Sheet Selection
+                ───────────────────────────────────────────── -->
+                <Border Grid.Column="0"
+                        Background="#0E0E1A"
+                        CornerRadius="8"
+                        BorderBrush="#1976D2"
+                        BorderThickness="0.8"
+                        Padding="16,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Panel Title -->
+                        <TextBlock Grid.Row="0"
+                                   Text="SELECT SHEETS"
+                                   Foreground="White"
+                                   FontFamily="Segoe UI"
+                                   FontSize="14" FontWeight="Bold"
+                                   Margin="0,0,0,12"/>
+
+                        <!-- View Set & Filter -->
+                        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                            <TextBlock Text="View Set:" Style="{StaticResource LabelText}"/>
+                            <ComboBox x:Name="cmbViewSet"
+                                      Style="{StaticResource DarkComboBox}"
+                                      Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Filter:" Style="{StaticResource LabelText}"/>
+                            <TextBox x:Name="txtSheetFilter"
+                                     Style="{StaticResource DarkTextBox}"
+                                     ToolTip="Search by sheet number or name"/>
+                        </StackPanel>
+
+                        <!-- Selection Buttons -->
+                        <Grid Grid.Row="2" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="btnSelectAll"
+                                    Grid.Column="0"
+                                    Content="Select All"
+                                    Height="28"
+                                    Style="{StaticResource SecondaryButton}"/>
+                            <Button x:Name="btnClearAll"
+                                    Grid.Column="2"
+                                    Content="Clear All"
+                                    Height="28"
+                                    Style="{StaticResource SecondaryButton}"/>
+                            <TextBlock x:Name="txtSheetCount"
+                                       Grid.Column="4"
+                                       Text="0 / 0 selected"
+                                       Foreground="#1976D2"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- Sheets List -->
+                        <Border Grid.Row="3"
+                                Background="#0A0A12"
+                                BorderBrush="#1E1E2E"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          Padding="0,0,4,0">
+                                <ItemsControl x:Name="lstSheets">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#1E1E2E"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="12,6">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#1A2A3A"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <CheckBox Content="{Binding DisplayText}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          Style="{StaticResource SheetCheckBox}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ─────────────────────────────────────────
+                     RIGHT PANEL — Export Settings
+                ───────────────────────────────────────────── -->
+                <ScrollViewer Grid.Column="2"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="0,0,4,0">
+                    <StackPanel>
+
+                        <!-- Export Format Toggles -->
+                        <Border Background="#0E0E1A"
+                                CornerRadius="8"
+                                BorderBrush="#1976D2"
+                                BorderThickness="0.8"
+                                Padding="16,14"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="EXPORT FORMATS"
+                                           Style="{StaticResource SectionLabel}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="chkExportPDF"
+                                              Content="Export to PDF"
+                                              IsChecked="True"
+                                              Foreground="#C8C8E8"
+                                              FontSize="12"
+                                              Margin="0,0,30,0"/>
+                                    <CheckBox x:Name="chkExportDWG"
+                                              Content="Export to DWG"
+                                              IsChecked="True"
+                                              Foreground="#C8C8E8"
+                                              FontSize="12"
+                                              Margin="0,0,30,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- PDF Settings Card -->
+                        <Border Background="#0E0E1A"
+                                CornerRadius="8"
+                                BorderBrush="#1976D2"
+                                BorderThickness="0.8"
+                                Padding="16,14"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="PDF SETTINGS"
+                                           Style="{StaticResource SectionLabel}"/>
+
+                                <TextBlock Text="PDF Output Path:" Style="{StaticResource LabelText}"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="txtPDFPath"
+                                             Grid.Column="0"
+                                             Style="{StaticResource DarkTextBox}"/>
+                                    <Button x:Name="btnBrowsePDF"
+                                            Grid.Column="2"
+                                            Content="Browse..."
+                                            Width="80" Height="32"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                </Grid>
+
+                                <TextBlock Text="File Naming:" Style="{StaticResource LabelText}"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="cmbPDFNaming"
+                                              Grid.Column="0"
+                                              Style="{StaticResource DarkComboBox}"/>
+                                    <Button x:Name="btnEditPDFFormats"
+                                            Grid.Column="2"
+                                            Content="Edit Formats"
+                                            Width="100" Height="32"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                </Grid>
+
+                                <CheckBox x:Name="chkPDFCombine"
+                                          Content="Combine all sheets into single PDF"
+                                          Foreground="#C8C8E8"
+                                          FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- DWG Settings Card -->
+                        <Border Background="#0E0E1A"
+                                CornerRadius="8"
+                                BorderBrush="#1976D2"
+                                BorderThickness="0.8"
+                                Padding="16,14"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="DWG SETTINGS"
+                                           Style="{StaticResource SectionLabel}"/>
+
+                                <TextBlock Text="DWG Output Path:" Style="{StaticResource LabelText}"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="txtDWGPath"
+                                             Grid.Column="0"
+                                             Style="{StaticResource DarkTextBox}"/>
+                                    <Button x:Name="btnBrowseDWG"
+                                            Grid.Column="2"
+                                            Content="Browse..."
+                                            Width="80" Height="32"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                </Grid>
+
+                                <TextBlock Text="File Naming:" Style="{StaticResource LabelText}"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="cmbDWGNaming"
+                                              Grid.Column="0"
+                                              Style="{StaticResource DarkComboBox}"/>
+                                    <Button x:Name="btnEditDWGFormats"
+                                            Grid.Column="2"
+                                            Content="Edit Formats"
+                                            Width="100" Height="32"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Export Setup:" Style="{StaticResource LabelText}"/>
+                                        <ComboBox x:Name="cmbDWGSetup"
+                                                  Style="{StaticResource DarkComboBox}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="AutoCAD Version:" Style="{StaticResource LabelText}"/>
+                                        <ComboBox x:Name="cmbDWGVersion"
+                                                  Style="{StaticResource DarkComboBox}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Print Settings Card -->
+                        <Border Background="#0E0E1A"
+                                CornerRadius="8"
+                                BorderBrush="#1976D2"
+                                BorderThickness="0.8"
+                                Padding="16,14"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="PRINT SETTINGS"
+                                           Style="{StaticResource SectionLabel}"/>
+
+                                <Border Background="#0A0A12"
+                                        BorderBrush="#1E1E2E"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10"
+                                        Margin="0,0,0,10">
+                                    <TextBlock x:Name="txtPrintSummary"
+                                               Text="No printer configured"
+                                               Foreground="#808090"
+                                               FontFamily="Segoe UI"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+
+                                <Button x:Name="btnConfigurePrint"
+                                        Content="Configure Print Settings..."
+                                        Height="32"
+                                        HorizontalAlignment="Stretch"
+                                        Style="{StaticResource SecondaryButton}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Naming Preview Card -->
+                        <Border Background="#0E0E1A"
+                                CornerRadius="8"
+                                BorderBrush="#1976D2"
+                                BorderThickness="0.8"
+                                Padding="16,14"
+                                Margin="0,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="📋  NAMING PREVIEW"
+                                           Foreground="#1976D2"
+                                           FontWeight="SemiBold"
+                                           FontSize="10"
+                                           FontFamily="Segoe UI"
+                                           Margin="0,0,0,8"/>
+                                <Border Background="#0A0A12"
+                                        BorderBrush="#1E1E2E"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10">
+                                    <TextBox x:Name="txtNamingPreview"
+                                             Background="Transparent"
+                                             Foreground="#606080"
+                                             BorderThickness="0"
+                                             FontFamily="Consolas"
+                                             FontSize="9"
+                                             TextWrapping="Wrap"
+                                             IsReadOnly="True"
+                                             MinHeight="100"
+                                             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+            </Grid>
+
+            <!-- ══════════════════════════════════════════
+                 ROW 3 — FOOTER
+            ══════════════════════════════════════════════ -->
+            <Border Grid.Row="3"
+                    Background="#0E0E1A"
+                    CornerRadius="0,0,12,12"
+                    BorderBrush="#1976D2"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,0">
+                <Grid VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="txtStatus"
+                               Grid.Column="0"
+                               Text="Select sheets and configure export settings"
+                               FontFamily="Segoe UI"
+                               FontSize="11"
+                               Foreground="#1976D2"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+
+                    <Button x:Name="btnPrintSelected"
+                            Grid.Column="2"
+                            Content="PRINT SELECTED"
+                            Width="160" Height="36"
+                            Style="{StaticResource SecondaryButton}"
+                            FontSize="12"/>
+
+                    <Button x:Name="btnExport"
+                            Grid.Column="4"
+                            Content="EXPORT FILES"
+                            Width="200" Height="36"
+                            Style="{StaticResource PrimaryButton}"
+                            FontSize="12"/>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Border>
+</Window>

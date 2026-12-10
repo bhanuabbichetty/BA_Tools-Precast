@@ -1,0 +1,26 @@
+title: Find & Replace
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Replace text in assembly and view names in the active project.
+
+  This tool allows you to:
+  - Preview the original and proposed names.
+  - Choose which matches to rename.
+  __________________________________
+  How-to:
+
+  -> Enter the text to find and its replacement.
+  -> Choose the scope and click FIND / PREVIEW.
+  -> Review the rows, click REPLACE SELECTED and confirm.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu
+context: doc-project
+engine:
+  clean: true

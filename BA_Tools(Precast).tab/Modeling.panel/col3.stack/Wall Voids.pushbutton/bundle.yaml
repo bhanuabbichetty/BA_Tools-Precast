@@ -1,0 +1,26 @@
+title: Linked Wall Voids
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Create face-hosted openings in selected walls from supported cut-out families in linked Revit models.
+
+  This tool allows you to:
+  - Use linked instance dimensions.
+  - Preview placements and see skipped or failed openings in the report.
+  __________________________________
+  How-to:
+
+  -> Select basic walls or their assemblies and click Linked Wall Voids.
+  -> Select the void type if prompted.
+  -> Review the preview and confirm the openings.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A
+context: doc-project
+engine:
+  clean: true

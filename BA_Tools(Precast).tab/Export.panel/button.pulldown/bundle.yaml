@@ -1,0 +1,23 @@
+title: "Export"
+tooltip: |
+  Tooltip version = 1.0
+  Date    = 10.12.2026
+  __________________________________
+  Description:
+
+  Open the export and print tools for sheets and 3D views.
+
+  This tool allows you to:
+  - Export or print sheets through Export/Print.
+  - Export selected 3D views to Navisworks Cache through NWC Export.
+  __________________________________
+  How-to:
+
+  -> Open the Export dropdown.
+  -> Choose Export/Print or NWC Export.
+  -> Choose the sheets or views and confirm the output settings.
+  __________________________________
+  Last update:
+  - [10.12.2026] - Ribbon tooltip updated
+  __________________________________
+author: Bhanu Prakash A
