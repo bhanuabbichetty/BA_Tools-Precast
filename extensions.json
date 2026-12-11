@@ -1,0 +1,17 @@
+{
+  "extensions": [
+    {
+      "builtin": "False",
+      "type": "extension",
+      "rocket_mode_compatible": "False",
+      "name": "BA_Tools(Precast)",
+      "description": "pyRevit tools for precast modeling, documentation, export, and clash coordination.",
+      "author": "Bhanu Prakash A",
+      "author_profile": "https://github.com/bhanuabbichetty",
+      "url": "https://github.com/bhanuabbichetty/BA_Tools-Precast.git",
+      "website": "https://github.com/bhanuabbichetty/BA_Tools-Precast",
+      "image": "",
+      "dependencies": []
+    }
+  ]
+}

@@ -21,3 +21,16 @@ A pyRevit extension for precast modeling, documentation, and coordination in Aut
 Most scripts use pyRevit's IronPython engine. Check individual commands for Revit version requirements. Export NWC also requires the matching Navisworks NWC Export Utility.
 
 Project-specific wall settings and saved viewport layouts are local to each checkout. The repository includes the Excel sheet list template.
+
+## GitHub updates and the pyRevit catalog
+
+- `extension.json` describes the extension to pyRevit.
+- `extensions.json` is a pyRevit catalog containing the GitHub repository URL.
+  To register it, run `pyrevit extensions sources add "<full path to extensions.json>"`.
+- The GitHub repository is private. Clone or fetch it in GitHub Desktop with an
+  account that can access the repository. Use the local catalog from that clone.
+- To use a GitHub Desktop checkout directly, point pyRevit at a folder or Windows
+  directory junction named `BA_Tools(Precast).extension` whose root contains
+  `extension.json` and `BA_Tools(Precast).tab`.
+- Pull updates in GitHub Desktop, then select **pyRevit > Reload** in Revit.
+  The JSON catalog lists the extension. GitHub Desktop transfers the code.
