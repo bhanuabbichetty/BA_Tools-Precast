@@ -1,0 +1,18 @@
+title: "Sections"
+author: Bhanu Prakash A
+context: doc-project
+tooltip: |
+  Version = 1.0
+  Date = 16.12.2026
+  __________________________________
+  Sections
+  Transfer detailing to existing section views.
+  Open both aligned projects. Start on the destination
+  section or sheet and select the reference project.
+  Confirm pairs, choose annotations, then preview.
+  Create checks dimensions and tags against live hosts.
+  __________________________________
+  Parallel, axis-aligned cuts at matching internal
+  coordinates only. Existing items may be skipped.
+  Groups include all members. No cut profiles.
+  Check the report and review placements before issue.

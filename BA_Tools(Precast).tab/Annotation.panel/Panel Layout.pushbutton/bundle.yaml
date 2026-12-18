@@ -1,0 +1,37 @@
+title: "Panel\nLayout"
+author: Bhanu Prakash A
+context: doc-project
+tooltip: |
+  Version = 4.3
+  Date = 15.12.2026
+  __________________________________
+  Panel Layout
+  Create selected annotations and views in one Undo operation.
+
+  Layout
+  - Grid chains and overall dimensions
+  - Internal clear spans, one panel tag per assembly and insulation
+  - Preserve stepped insulation ends and flag conflicting comments
+
+  Levels & tags
+  - Floor and landing SSL symbols, parapet spots
+  - Beam tags and stair direction notes
+
+  Reference
+  - Reference only skips unrelated layout checks
+  - Match dimensions, sections, detail cuts and callouts
+  - Include hidden section and detail cuts crossing the level
+  - Match visible grout tubes and fill missing grid and panel dimensions
+  - Match SSL and parapet locations to an open project
+
+  Tools & presets
+  - Copy non-overlapping plan regions from an open reference plan
+  - Adjust tag heads and dimension text within a movement limit
+  - Save or load settings as JSON
+
+  Preview estimates candidates. Create validates them in Revit.
+  Existing labels move only if you opt in. Review skipped items.
+  __________________________________
+  Requires parallel grids for reference alignment.
+  Views are unplaced. SSL marks and stair notes are static.
+  Check plan regions, local geometry and label spacing before issue.

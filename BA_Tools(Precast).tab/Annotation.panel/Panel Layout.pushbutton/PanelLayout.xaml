@@ -1,0 +1,227 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Panel Layout - BA Tools"
+        Width="900" Height="755"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        x:Name="MainWindow">
+
+  <Window.Resources>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Background" Value="#0A0A12"/>
+      <Setter Property="Width" Value="5"/>
+    </Style>
+    <Style TargetType="ScrollViewer">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button">
+      <Setter Property="Background" Value="#1976D2"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#2196F3"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="Background" Value="#1C1C2C"/>
+                <Setter Property="Foreground" Value="#404055"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button">
+      <Setter Property="Background" Value="#1A1A2A"/>
+      <Setter Property="Foreground" Value="#A0A0C0"/>
+      <Setter Property="BorderBrush" Value="#1976D2"/>
+      <Setter Property="BorderThickness" Value="0.8"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#22223A"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#2196F3"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+      <Setter Property="Width" Value="70"/>
+      <Setter Property="Height" Value="32"/>
+    </Style>
+
+    <Style x:Key="DarkCheckBox" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#C8C8E8"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="checkBorder" Width="16" Height="16" Background="#0A0A12" BorderBrush="#1976D2"
+                      BorderThickness="2" CornerRadius="3" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Path x:Name="checkMark" Data="M 0,4 L 3,7 L 8,0" Stroke="White" StrokeThickness="2" Visibility="Collapsed" Margin="1"/>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="checkBorder" Property="Background" Value="#1976D2"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="checkBorder" Property="BorderBrush" Value="#2196F3"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="DarkTextBox" TargetType="TextBox">
+      <Setter Property="Background" Value="#0A0A12"/>
+      <Setter Property="Foreground" Value="#C8C8E8"/>
+      <Setter Property="BorderBrush" Value="#1976D2"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="CaretBrush" Value="#C8C8E8"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#2196F3"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#2A2A40"/>
+                <Setter Property="Foreground" Value="#505068"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="#0E0E1A"/>
+      <Setter Property="BorderBrush" Value="#1976D2"/>
+      <Setter Property="BorderThickness" Value="0.8"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,12"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#C8C8E8"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+  <Style x:Key="DarkPicker" TargetType="ComboBox">
+<Setter Property="Foreground" Value="#DBE8FF"/><Setter Property="Background" Value="#0A0A12"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+<Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+<ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border BorderThickness="1" CornerRadius="5" BorderBrush="#245886" Background="#0A0A12"><TextBlock Text="⌄" Foreground="#55B5FF" FontSize="16" HorizontalAlignment="Right" Margin="0,0,9,0" VerticalAlignment="Center"/></Border></ControlTemplate></ToggleButton.Template>
+</ToggleButton><TextBlock Text="{TemplateBinding SelectionBoxItem}" TextTrimming="CharacterEllipsis" Foreground="#DBE8FF" Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" ClipToBounds="True"/>
+<Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"><Border Background="#13192A" BorderBrush="#245886" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxWidth="520"><ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></Border></Popup>
+</Grid></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#DBE8FF"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="item" Background="Transparent" Padding="10,6"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#165791"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></Window.Resources>
+
+  <Border Background="#0A0A12" CornerRadius="12" BorderBrush="#0A0A12" BorderThickness="0">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="58"/>
+        <RowDefinition Height="26"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="64"/>
+      </Grid.RowDefinitions>
+
+      <!-- TITLE BAR -->
+      <Border x:Name="headerDragArea" Grid.Row="0" Background="#0E0E1A" CornerRadius="12,12,0,0"
+              BorderBrush="#1976D2" BorderThickness="0,0,0,1">
+        <Grid Margin="16,0,14,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Background="#1976D2" CornerRadius="8" Width="42" Height="42" VerticalAlignment="Center">
+            <TextBlock Text="BA" FontSize="20" FontWeight="Bold" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe UI"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="PANEL LAYOUT" FontSize="18" FontWeight="Bold" Foreground="White"
+                     FontFamily="Segoe UI" VerticalAlignment="Center" Margin="14,0,0,0"/>
+          <Button x:Name="btnClose" Grid.Column="2" Content="Close" Style="{StaticResource CloseButton}" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+
+      <!-- SUBTITLE -->
+      <TextBlock Grid.Row="1" Text="Options stay selected across tabs. Preview checks all selected actions before creation."
+                 FontSize="12" FontFamily="Segoe UI" Foreground="#FFCDA2"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+      
+
+<Grid Grid.Row="2" Margin="16,6,12,0"><Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition/></Grid.RowDefinitions><DockPanel Margin="0,0,6,10"><TextBlock x:Name="selected" DockPanel.Dock="Right" Foreground="#75CEFF" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal"><Button x:Name="nav0" Content="Layout" Width="133" Margin="0,0,6,0" Style="{StaticResource PrimaryButton}"/><Button x:Name="nav1" Content="Levels &amp; tags" Width="133" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/><Button x:Name="nav2" Content="Reference" Width="133" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/><Button x:Name="nav3" Content="Tools &amp; presets" Width="140" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/><Button x:Name="nav4" Content="Preview results" Width="133" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/></StackPanel></DockPanel><ScrollViewer Grid.Row="1" x:Name="page0" VerticalScrollBarVisibility="Auto" Visibility="Visible"><Grid Margin="0,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="ACTIVE PLAN"/><TextBlock x:Name="viewName" Foreground="#52AEFF" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock x:Name="scale" Foreground="#B8BED3" Margin="0,4,0,0"/></StackPanel></Border>
+<Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="ANNOTATIONS"/><WrapPanel><Button x:Name="all" Content="All layout" Width="96" Height="27" Style="{StaticResource SecondaryButton}"/><Button x:Name="none" Content="Clear all" Width="96" Margin="8,0" Style="{StaticResource SecondaryButton}"/></WrapPanel>
+<CheckBox x:Name="opt0" Content="Grid chains" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<CheckBox x:Name="opt1" Content="Overall grid dimensions" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<CheckBox x:Name="opt2" Content="Internal clear dimensions" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<CheckBox x:Name="opt3" Content="Panel tags" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<CheckBox x:Name="opt4" Content="Insulation batting" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<CheckBox x:Name="opt5" Content="Insulation boundary lines" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/>
+<TextBlock Text="Existing annotations are preserved. Insulation follows the wall core at the plan cut height." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11" Margin="0,4,0,6"/></StackPanel></Border>
+<Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="INSULATION"/><TextBlock Text="Boundary line style" TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11" Margin="0,4,0,6"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="line" Height="31" FontSize="12" Margin="0,0,0,5" MaxDropDownHeight="240"/><TextBlock Text="Uses a straight Revit insulation line from this project as a sample. Boundary lines also work independently." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11" Margin="0,4,0,6"/></StackPanel></Border>
+</StackPanel><StackPanel Grid.Column="2"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="DIMENSIONS"/><TextBlock Text="Linear dimension style" TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11" Margin="0,4,0,6"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="style" Height="31" FontSize="12" Margin="0,0,0,5" MaxDropDownHeight="240"/><WrapPanel><CheckBox x:Name="side0" Content="Top" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/><CheckBox x:Name="side1" Content="Bottom" Style="{StaticResource DarkCheckBox}" IsChecked="false" Margin="0,6,12,6"/><CheckBox x:Name="side2" Content="Right" Style="{StaticResource DarkCheckBox}" IsChecked="false" Margin="0,6,12,6"/><CheckBox x:Name="side3" Content="Left" Style="{StaticResource DarkCheckBox}" IsChecked="true" Margin="0,6,12,6"/></WrapPanel><DockPanel Margin="0,2"><TextBox x:Name="offset" DockPanel.Dock="Right" Style="{StaticResource DarkTextBox}" Width="84" Text="1100"/><TextBlock Text="First grid offset" VerticalAlignment="Center" Style="{StaticResource FieldLabel}"/></DockPanel><DockPanel Margin="0,2"><TextBox x:Name="spacing" DockPanel.Dock="Right" Style="{StaticResource DarkTextBox}" Width="84" Text="500"/><TextBlock Text="Grid chain spacing" VerticalAlignment="Center" Style="{StaticResource FieldLabel}"/></DockPanel><DockPanel Margin="0,2"><TextBox x:Name="walloffset" DockPanel.Dock="Right" Style="{StaticResource DarkTextBox}" Width="84" Text="450"/><TextBlock Text="Internal inset" VerticalAlignment="Center" Style="{StaticResource FieldLabel}"/></DockPanel><DockPanel Margin="0,2"><TextBox x:Name="minimum" DockPanel.Dock="Right" Style="{StaticResource DarkTextBox}" Width="84" Text="600"/><TextBlock Text="Minimum clear span" VerticalAlignment="Center" Style="{StaticResource FieldLabel}"/></DockPanel></StackPanel></Border>
+<Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="PANEL TAGS"/><TextBlock Text="Assembly or wall tag type" TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11" Margin="0,4,0,6"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="tag" Height="31" FontSize="12" Margin="0,0,0,5" MaxDropDownHeight="240"/><DockPanel Margin="0,2"><TextBox x:Name="tagoffset" DockPanel.Dock="Right" Style="{StaticResource DarkTextBox}" Width="84" Text="300"/><TextBlock Text="Offset from panel face" VerticalAlignment="Center" Style="{StaticResource FieldLabel}"/></DockPanel></StackPanel></Border>
+</StackPanel></Grid></ScrollViewer><ScrollViewer Grid.Row="1" x:Name="page1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><Grid Margin="0,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="STRUCTURAL LEVELS"/><CheckBox x:Name="opt6" Content="Floor SSL marks" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><CheckBox x:Name="opt10" Content="Stair landing SSL marks" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><TextBlock Text="Static NCP_Filled Mark_DI labels use model elevations. Review labels after level changes." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/><DockPanel Margin="0,3"><TextBox x:Name="band" DockPanel.Dock="Right" Width="100" Style="{StaticResource DarkTextBox}" Text="300"/><TextBlock Text="Floor range above / below level" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/></DockPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="PARAPETS"/><CheckBox x:Name="opt7" Content="Spot elevations on wall tops" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><TextBlock Text="Spot elevation type" Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="spot" Height="31" FontSize="12" Margin="0,0,0,5"/><DockPanel Margin="0,3"><TextBox x:Name="leader" DockPanel.Dock="Right" Width="100" Style="{StaticResource DarkTextBox}" Text="500"/><TextBlock Text="Leader offset" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/></DockPanel></StackPanel></Border></StackPanel><StackPanel Grid.Column="2"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="BEAMS"/><CheckBox x:Name="opt8" Content="Tag visible beams" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><TextBlock Text="Beam tag family and type" Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="beam" Height="31" FontSize="12" Margin="0,0,0,5"/><DockPanel Margin="0,3"><TextBox x:Name="beamoffset" DockPanel.Dock="Right" Width="100" Style="{StaticResource DarkTextBox}" Text="350"/><TextBlock Text="Offset from beam axis" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/></DockPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="STAIRS"/><CheckBox x:Name="opt9" Content="Stair direction notes (UP / DN)" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><TextBlock Text="Uses horizontal tread faces. Review direction on winding or multi-flight stairs." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="POSITIONING"/><TextBlock Text="Use the Reference tab to match level marks to another plan. Otherwise the tool finds floor tops and parapet walls in the current model." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border></StackPanel></Grid></ScrollViewer><ScrollViewer Grid.Row="1" x:Name="page2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><Grid Margin="0,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="REFERENCE ALIGNMENT"/><Button x:Name="refOnly" Content="Reference only" Height="30" Margin="0,4,0,4" Style="{StaticResource SecondaryButton}" ToolTip="Select sections, detail cuts, callouts, dimensions and plan regions only."/><TextBlock Text="Other open project" Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="project" Height="31" FontSize="12" Margin="0,0,0,5"/><TextBlock Text="Reference floor or structural plan" Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/><ComboBox Style="{StaticResource DarkPicker}" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}" x:Name="refview" Height="31" FontSize="12" Margin="0,0,0,5"/><TextBlock Text="Requires two common grids in each direction. Matches grid translations and level heights. Rotated or inconsistent layouts are skipped." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="DIMENSION MATCHING"/><CheckBox x:Name="opt14" Content="Match grid, wall and grout-tube strings" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><DockPanel Margin="0,3"><TextBox x:Name="tolerance" DockPanel.Dock="Right" Width="100" Style="{StaticResource DarkTextBox}" Text="25"/><TextBlock Text="Maximum wall face shift" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/></DockPanel><TextBlock Text="Tube centres and panel offsets use visible local tubes. Matching tolerance is capped at 50 mm. Missing references are skipped."/><CheckBox x:Name="localDowel" Content="Fill gaps using Dowel Dimensions" Style="{StaticResource DarkCheckBox}" Margin="0,8,0,4"/><TextBlock Text="With dimension matching on, add missing grid chains and one face offset per panel." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border></StackPanel><StackPanel Grid.Column="2"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="RECREATE VIEWS"/><CheckBox x:Name="opt11" Content="Building and wall sections" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><CheckBox x:Name="opt12" Content="Detail sections" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><CheckBox x:Name="opt13" Content="Plan callouts" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6"/><DockPanel Margin="0,3"><TextBox x:Name="prefix" DockPanel.Dock="Right" Width="100" Style="{StaticResource DarkTextBox}" Text="PL - "/><TextBlock Text="New view prefix" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/></DockPanel><TextBlock Text="Visible markers are used by default. Existing matching cuts stay in place."/><CheckBox x:Name="hiddenCuts" Content="Include hidden cuts at this level" Style="{StaticResource DarkCheckBox}" Margin="0,8,0,4"/><TextBlock Text="Also find sections and detail cuts crossing the plan wall extents. New views are unplaced. View settings may hide markers." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="REFERENCE POSITIONS"/><CheckBox x:Name="usemarks" Content="Match SSL and parapet locations" Style="{StaticResource DarkCheckBox}" Margin="0,6"/><TextBlock Text="Also select the corresponding options under Levels &amp; tags. Values are read from this project." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border></StackPanel></Grid></ScrollViewer><ScrollViewer Grid.Row="1" x:Name="page3" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><Grid Margin="0,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="ANNOTATION SPACING"/><CheckBox x:Name="opt16" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6" Content="Adjust overlapping tag heads"/><CheckBox x:Name="opt17" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6" Content="Adjust overlapping dimension text"/><TextBlock Text="Only new tags and dimensions move by default. Leader tags, locked dimension text, grouped and pinned items stay fixed." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/><DockPanel Margin="0,4"><TextBox x:Name="gap" DockPanel.Dock="Right" Width="74" Style="{StaticResource DarkTextBox}" Text="1"/><TextBlock Style="{StaticResource FieldLabel}" Text="Clearance on paper (mm)" VerticalAlignment="Center"/></DockPanel><DockPanel Margin="0,4"><TextBox x:Name="travel" DockPanel.Dock="Right" Width="74" Style="{StaticResource DarkTextBox}" Text="8"/><TextBlock Style="{StaticResource FieldLabel}" Text="Maximum movement on paper (mm)" VerticalAlignment="Center"/></DockPanel><Border Background="#182034" CornerRadius="6" Padding="10,4" Margin="0,8,0,0"><CheckBox x:Name="existing" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6" Content="Include existing labels in this view"/></Border><TextBlock Text="Existing labels can move only when this box is checked. Preview lists any remaining conflicts." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="PLAN REGIONS"/><CheckBox x:Name="opt15" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,6" Content="Copy plan regions from the reference"/><TextBlock Text="Select the open project and plan on Reference. Requires matching storey elevations. Existing and overlapping regions are skipped. Verify local view ranges in Revit." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/></StackPanel></Border></StackPanel><StackPanel Grid.Column="2"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="LAYOUT PRESETS"/><TextBlock Text="Reuse your choices, types, offsets and reference selection in another project. Presets contain settings only. The reference file must be open for matched views." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/><WrapPanel><Button x:Name="savePreset" Content="Save JSON" Margin="0,4,7,4" Width="108" Height="34" Style="{StaticResource SecondaryButton}"/><Button x:Name="loadPreset" Content="Load JSON" Margin="0,4,7,4" Width="108" Height="34" Style="{StaticResource SecondaryButton}"/><Button x:Name="resetPreset" Content="Defaults" Margin="0,4,7,4" Width="108" Height="34" Style="{StaticResource SecondaryButton}"/></WrapPanel><TextBlock x:Name="presetInfo" TextWrapping="Wrap" Margin="0,8,0,3" Foreground="#66C7FF" FontSize="11" Text="Load a preset or save the current settings."/></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="HOW TO REVIEW"/><TextBlock Text="1. Select the options you want across the tabs." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/><TextBlock Text="2. Preview estimated counts and skipped items." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/><TextBlock Text="3. Create validates and applies changes in one Undo operation." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/><TextBlock Text="Spacing checks use estimated text sizes. Inspect the result at your drawing scale." TextWrapping="Wrap" Foreground="#A4AAC1" FontSize="11.5" Margin="0,5,0,6"/></StackPanel></Border></StackPanel></Grid></ScrollViewer><ScrollViewer Grid.Row="1" x:Name="page4" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><Grid Margin="0,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="PREVIEW"/><TextBlock x:Name="summary" FontFamily="Consolas" FontSize="12" Foreground="#B3E5FF" TextWrapping="Wrap" LineHeight="18" Text="Preview to see new and skipped items."/><TextBlock x:Name="notes" TextWrapping="Wrap" Foreground="#FFCDA2" FontSize="11" Margin="0,6,0,0"/></StackPanel></Border>
+</StackPanel><StackPanel Grid.Column="2"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionLabel}" Text="REVIEW BEFORE CREATION"/><TextBlock Text="Plan estimates candidates without editing Revit. Create checks references and skips invalid items. If Plan is zero, review the messages and change your selection." Foreground="#A4AAC1" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,5"/></StackPanel></Border></StackPanel></Grid></ScrollViewer></Grid>
+<Border Grid.Row="3" Background="#0E0E1A" BorderBrush="#1976D2" BorderThickness="0,1,0,0" CornerRadius="0,0,12,12" Padding="16,10"><DockPanel>
+<Button DockPanel.Dock="Right" x:Name="create" Content="CREATE" Width="150" Height="38" Style="{StaticResource PrimaryButton}" IsEnabled="False"/>
+<Button DockPanel.Dock="Right" x:Name="preview" Content="PREVIEW" Width="122" Margin="0,0,10,0" Height="38" Style="{StaticResource SecondaryButton}"/>
+<TextBlock x:Name="status" Foreground="#64B9FF" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="Preview your selection before creating annotations."/>
+</DockPanel></Border></Grid></Border></Window>

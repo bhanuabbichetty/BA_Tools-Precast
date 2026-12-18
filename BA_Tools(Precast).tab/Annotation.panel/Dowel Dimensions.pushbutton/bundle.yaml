@@ -1,0 +1,19 @@
+title: "Dowel\nDimensions"
+author: Bhanu Prakash A
+context: doc-project
+tooltip: |
+  Version = 1.0
+  Date = 14.12.2026
+  __________________________________
+  Description:
+  Dimension visible wall-hosted grout tubes and straight grids in a plan.
+
+  - Chain dowel centres to nearby grids.
+  - Add one face offset per panel using the main row of NCP straight or slant tubes.
+  - Add top and left grid chains and overall dimensions.
+  __________________________________
+  How-to:
+  Open a floor or structural plan.
+  Check the dimensions to add and click Add dimensions.
+  Existing references are skipped. Review text placement in tight areas.
+  One Undo removes the new batch.

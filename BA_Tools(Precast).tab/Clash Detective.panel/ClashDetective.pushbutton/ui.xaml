@@ -321,9 +321,15 @@
                     <TextBlock Text="BA" FontSize="20" FontWeight="Bold" Foreground="White"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                <StackPanel Grid.Column="1" HorizontalAlignment="Left" MaxWidth="235" VerticalAlignment="Center" Margin="14,0,0,0">
                     <TextBlock Text="CLASH DETECTIVE" FontSize="18" FontWeight="Bold" Foreground="White"/>
                     <TextBlock Text="BA Tools  |  Model coordination" FontSize="10" Foreground="#AAB6CA"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="100,0,0,0">
+                    <TextBlock Text="3D VIEW" Foreground="#AAB6CA" FontWeight="SemiBold" FontSize="11" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <Button x:Name="ovSelected" Style="{StaticResource Tab}" Width="91" Padding="4" ToolTip="Inspect one result with its saved camera and section box"/>
+                    <Button x:Name="ovFiltered" Style="{StaticResource Tab}" Width="87" Padding="4" ToolTip="Show the current results list together. Click a marker to inspect."/>
+                    <Button x:Name="ovAll" Style="{StaticResource Tab}" Width="57" Padding="4" ToolTip="Show all issues in this test for the checked scope. Opening a hidden result clears list filters."/>
                 </StackPanel>
                 <Border Grid.Column="2" Background="#0E0E1A" VerticalAlignment="Top" CornerRadius="0,9,0,0">
                     <StackPanel Orientation="Horizontal">
@@ -354,6 +360,69 @@
                   MouseLeave="vp_leave">
                 <Viewport3D x:Name="vp" ClipToBounds="True" IsHitTestVisible="False"/>
 
+                <Canvas x:Name="crop_layer" Visibility="Collapsed" ClipToBounds="True">
+                    <Border x:Name="grip_0" Tag="0" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag -X face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <Border x:Name="grip_1" Tag="1" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag +X face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <Border x:Name="grip_2" Tag="2" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag -Y face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <Border x:Name="grip_3" Tag="3" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag +Y face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <Border x:Name="grip_4" Tag="4" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag -Z face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <Border x:Name="grip_5" Tag="5" Width="30" Height="30" Background="Transparent" Cursor="Hand"
+                            ToolTip="Drag +Z face" MouseLeftButtonDown="grip_down" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
+                        <Path Data="M 3,11 L 15,11 L 15,5 L 28,15 L 15,25 L 15,19 L 3,19 Z" Stroke="#F1FAFF" StrokeThickness="1.6" StrokeLineJoin="Round">
+                            <Path.Style><Style TargetType="Path">
+                                <Setter Property="Fill" Value="#1379EB"/>
+                                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Fill" Value="#FF9500"/></Trigger></Style.Triggers>
+                            </Style></Path.Style>
+                        </Path>
+                    </Border>
+                    <TextBlock x:Name="crop_readout" Visibility="Collapsed" IsHitTestVisible="False" Padding="8,4" FontWeight="Bold" Background="#F010223A" Foreground="#89D2FF"/>
+                </Canvas>
                 <TextBlock x:Name="txt_empty" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="#666670" FontSize="14" IsHitTestVisible="False"
                            Text="Run a clash test, then select a clash to inspect it here."/>
@@ -523,9 +592,9 @@
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="list_b"/>
                     </ScrollViewer>
-                    <TextBlock Grid.Row="3" Text="SET B  -  LINKED FAMILIES (inside RVT links)" FontWeight="Bold"
+                    <TextBlock Grid.Row="3" Text="SET B  -  LINKED FAMILIES (checks limit test)" FontWeight="Bold"
                                Foreground="#3D9CFF" Margin="0,8,0,0"/>
-                    <TextBox x:Name="tb_search_lf" Grid.Row="4" Margin="0,4,0,4" TextChanged="search_lf_changed"/>
+                    <TextBox x:Name="tb_search_lf" ToolTip="Checked families restrict Set B to those linked families. With no checks, search matches are used. Clear the search to test all selected links." Grid.Row="4" Margin="0,4,0,4" TextChanged="search_lf_changed"/>
                     <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="list_lf"/>
                     </ScrollViewer>
@@ -613,7 +682,7 @@
                                 </ComboBox>
                                 <TextBlock x:Name="txt_html_count" Text="0 clashes to export" Foreground="#65BDFF" FontSize="11" Margin="0,6,0,6"/>
                                 <CheckBox x:Name="chk_html_snapshots" Content="Include clash snapshots" IsChecked="True" Click="html_options_changed" Margin="0,7,0,6"/>
-                                <CheckBox x:Name="chk_html_saved" Content="Use saved camera direction" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="chk_html_saved" Content="Use each clash camera" IsChecked="True" ToolTip="Use the last remembered or saved view. Turn off to fit both cropped elements automatically." Margin="0,0,0,8"/>
                                 <TextBlock Text="Snapshots show Set A and Set B only. Images are embedded in one HTML file."
                                            TextWrapping="Wrap" FontSize="11" Foreground="#AAB6CA" Margin="0,0,0,13"/>
                                 <Button x:Name="btn_export_html" Content="EXPORT HTML" Click="export_html_run_click" Style="{StaticResource Primary}" Margin="0"/>
@@ -760,7 +829,12 @@
                     <Button Content="Save camera" Click="save_view_click"/>
                     <Button Content="Load camera" Click="load_view_click"/>
                     <CheckBox x:Name="chk_restore_view" IsChecked="True" Content="Auto restore camera" FontSize="11" VerticalAlignment="Center"
-                              ToolTip="Restore the saved camera when selecting a clash." Margin="0,0,0,4"/>
+                              ToolTip="Remember each camera for this test. Save camera keeps it for future tests. Turn off to start each selection with a fresh fit." Margin="0,0,0,4"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,0,0,4">
+                    <CheckBox x:Name="edit_box" Content="Edit section box" IsEnabled="False" Click="edit_box_click" VerticalAlignment="Center" Margin="0,0,12,4"
+                              ToolTip="Fit the box and drag the blue arrows. Drag elsewhere to orbit. Uncheck to hide the arrows."/>
+                    <Button x:Name="reset_box" Content="Reset crop" IsEnabled="False" Click="reset_crop_click" ToolTip="Restore the section margin for this clash."/>
                 </WrapPanel>
                 <Expander x:Name="review_editor" Header="Review owner / comment" Foreground="#C6D4EB" Margin="0,0,0,5">
                     <StackPanel Margin="0,3,0,0">

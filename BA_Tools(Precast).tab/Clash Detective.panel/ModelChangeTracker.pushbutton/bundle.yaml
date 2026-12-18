@@ -1,0 +1,15 @@
+title: "Model Change\nTracker"
+author: Bhanu Prakash A
+tooltip: |
+  Version 1.0    13.12.2026
+  _________________________________
+  Compare linked opening families with a saved baseline.
+  Review additions, deletions, movement and size changes.
+  See potentially affected wall assemblies before and after each change.
+  _________________________________
+  1. Select families and save a baseline.
+  2. Load the revised links in Revit.
+  3. Check changes at 1 mm or enter a different tolerance.
+  4. Review the results and export visible rows to CSV.
+  _________________________________
+  Local snapshots only. No changes to the Revit model.

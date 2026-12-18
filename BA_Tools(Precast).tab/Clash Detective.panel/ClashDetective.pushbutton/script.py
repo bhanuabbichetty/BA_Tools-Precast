@@ -33,6 +33,9 @@ import time
 import review_utils
 reload(review_utils)
 import uuid
+import imp
+coord = imp.load_source('ba_coordination_paths', os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), 'ba_coordination_paths.py'))
 
 import clr
 clr.AddReference('PresentationFramework')
@@ -41,7 +44,8 @@ clr.AddReference('WindowsBase')
 clr.AddReference('System')
 clr.AddReference('System.Windows.Forms')
 import html_snapshot
-from System import Enum, Array, IntPtr
+reload(html_snapshot)
+from System import Enum, Array, IntPtr, Int32
 from System.Runtime.InteropServices import Marshal
 from System.Windows.Forms import Screen as WinScreen
 from System.Collections.Generic import List
@@ -267,6 +271,12 @@ def union_bounds(a, b):
             tuple(max(a[1][i], b[1][i]) for i in range(3)))
 
 
+def crop_bounds(c, margin):
+    offsets = c.Crop or [margin] * 6
+    return ([c.mn[i] - offsets[2*i] for i in range(3)],
+            [c.mx[i] + offsets[2*i+1] for i in range(3)])
+
+
 def camera_vectors(az, el):
     """Unit vector target->camera, right vector, up vector for yaw/pitch."""
     ce = math.cos(el)
@@ -401,7 +411,7 @@ def csv_cell(v):
 
 
 def write_text(path, text):
-    File.WriteAllText(path, text, UTF8Encoding(True))
+    coord.write_new(path, text)
 
 
 def safe(fn):
@@ -826,7 +836,7 @@ def collect_link_entries(near_box, pad, all_links=True, fams=None, only_ids=None
             continue
         xf = li.GetTotalTransform()
         wanted = None
-        if not all_links:
+        if fams or not all_links:
             wanted = set(f for (t, f) in (fams or ()) if t == ld.Title)
             if not wanted:
                 continue
@@ -939,6 +949,8 @@ class Clash(object):
         kb = (ent_b.link.UniqueId + u':' if ent_b.link is not None else u'') + eb.UniqueId
         self.Key = u'|'.join(sorted([ka, kb]))
         self.Status = u'Active'
+        self.SessionView = None
+        self.Crop = None
         self.ShowA = True
         self.ShowB = True
         review_utils.apply_record(self, None)
@@ -1085,6 +1097,8 @@ class Viewer(object):
         self.clash_center = None           # absolute
         self.clash_radius = 5.0
         self.ghost_model = None
+        self.active_key = self.active_raw = None
+        self.cropped = False
         self.ghost_on = True
         self.show_a = self.show_b = True
         self.pair_models = (None, None)
@@ -1121,7 +1135,7 @@ class Viewer(object):
             pts.Add(Point3D(vx[k] - o[0], vx[k + 1] - o[1], vx[k + 2] - o[2]))
         g = MeshGeometry3D()
         g.Positions = Point3DCollection(pts)
-        g.TriangleIndices = Int32Collection(Array[int](ix))
+        g.TriangleIndices = Int32Collection(Array[Int32](ix))
         br = SolidColorBrush(WColor.FromArgb(int(alpha), int(rgb[0]), int(rgb[1]), int(rgb[2])))
         mat = MaterialGroup()
         mat.Children.Add(DiffuseMaterial(br))
@@ -1150,7 +1164,7 @@ class Viewer(object):
         self.vis_ghost.Content = None
 
     def _refresh_ghost(self):
-        if (self.ghost_model is not None and self.ghost_on and not self.isolate
+        if (self.ghost_model is not None and self.ghost_on and not self.isolate and not self.cropped
                 and self.show_a and self.show_b):
             g = Model3DGroup()
             g.Children.Add(self.ghost_model)
@@ -1172,24 +1186,26 @@ class Viewer(object):
 
     def build_pair(self, va, ia, vb, ib):
         """-> (modelA, modelB, bounds) built from flat mesh lists."""
-        return (self._mk(va, ia, (255, 140, 0), 255, True),
+        return (self._mk(va, ia, (255, 140, 0), 160, False),
                 self._mk(vb, ib, (61, 156, 255), 255, True),
                 union_bounds(vbounds(va), vbounds(vb)))
 
-    def show_pair(self, c, raw, margin_ft):
+    def show_pair(self, c, raw, margin_ft, keep_camera=False):
         va, ia, vb, ib = raw
-        clo = [c.mn[i] - margin_ft for i in range(3)]
-        chi = [c.mx[i] + margin_ft for i in range(3)]
+        clo, chi = crop_bounds(c, margin_ft)
         va, ia = clip_mesh(va, ia, clo, chi)
         vb, ib = clip_mesh(vb, ib, clo, chi)
+        if c.Crop and (not ia or not ib):
+            return False
         ma, mb, pb = self.build_pair(va, ia, vb, ib)
+        self.active_key, self.active_raw = c.Key, raw
+        self.cropped = bool(c.Crop)
         self.pair_models = (ma, mb)
 
         vx, ix = [], []
         add_box(vx, ix, c.mn, c.mx)
         red = self._mk(vx, ix, (255, 50, 50), 150)
-        lo = [c.mn[i] - margin_ft for i in range(3)]
-        hi = [c.mx[i] + margin_ft for i in range(3)]
+        lo, hi = clo, chi
         size = max(hi[i] - lo[i] for i in range(3))
         vx2, ix2 = [], []
         add_edges(vx2, ix2, lo, hi, max(size * 0.0010, 0.0010))
@@ -1204,12 +1220,19 @@ class Viewer(object):
         if pb is not None:
             pr = 0.5 * math.sqrt(sum((pb[1][i] - pb[0][i]) ** 2 for i in range(3)))
         self.clash_radius = max(od * 4.0, min(pr, od * 12.0 + margin_ft), 0.5)
+        self.box_limits = (clo, chi)
+        if keep_camera:
+            self.win._place_handles()
+            return True
+        self.az, self.el = html_snapshot.pair_angles(va, vb)
         self.zoom_clash()
         if self.win.chk_restore_view.IsChecked == True:
-            self.restore_viewpoint(c.Viewpoint)
+            self.restore_viewpoint(c.SessionView or c.Viewpoint)
+        return True
 
     def capture_viewpoint(self):
         return {'az': self.az, 'el': self.el, 'distance': self.dist,
+                'aspect': max(1., self.host.ActualWidth) / max(1., self.host.ActualHeight),
                 'target': [self.target[i] + self.origin[i] for i in range(3)]}
 
     def restore_viewpoint(self, value):
@@ -1226,7 +1249,7 @@ class Viewer(object):
         """Update cached meshes without rebuilding geometry or moving the camera."""
         self.show_a, self.show_b = bool(show_a), bool(show_b)
         group = Model3DGroup()
-        for shown, model in zip((self.show_a, self.show_b), self.pair_models):
+        for shown, model in zip((self.show_b, self.show_a), self.pair_models[::-1]):
             if shown and model is not None:
                 group.Children.Add(model)
         self.vis_pair.Content = group
@@ -1240,6 +1263,8 @@ class Viewer(object):
         self._refresh_ghost()
 
     def clear_pair(self):
+        self.active_key = self.active_raw = None
+        self.cropped = False
         self.pair_models = (None, None)
         self.overlap_model = self.edge_model = None
         self.vis_pair.Content = None
@@ -1275,6 +1300,7 @@ class Viewer(object):
         self.cam.FarPlaneDistance = dist * 40.0 + sr * 6.0 + 100.0
         try:
             self.win.cube_sync(self.az, self.el)
+            self.win._place_handles()
         except Exception:
             pass
 
@@ -1350,6 +1376,7 @@ class Viewer(object):
 # --------------------------------------------------------------------------
 class ClashWindow(forms.WPFWindow):
     def __init__(self, xaml_path, cats, link_fams=None, links=None):
+        self.coordination = coord.identify(doc)
         self._ready = False
         self._applying_preset = False
         self._sync_visibility = False
@@ -1451,12 +1478,24 @@ class ClashWindow(forms.WPFWindow):
         self._build_cube()
         self.Loaded += self.navigation_layout_changed
         self.SizeChanged += self.navigation_layout_changed
+        from System import TimeSpan
+        from System.Windows.Threading import DispatcherTimer
+        self._crop_timer = DispatcherTimer()
+        self._crop_timer.Interval = TimeSpan.FromMilliseconds(85)
+        self._crop_timer.Tick += self._apply_crop
+        self._crop_drag = self._pending_crop = None
+        self._handles = [self.FindName('grip_' + str(i)) for i in range(6)]
+        self.vp_host.SizeChanged += self._place_handles
+        self.vp_host.LostMouseCapture += self._crop_capture_lost
         self.review_editor.Expanded += self.navigation_layout_changed
         self.review_editor.Collapsed += self.navigation_layout_changed
         self.btn_isolate.Opacity = 0.45
         self._size_source = None
         self._size_hook = None
         self.SourceInitialized += self._attach_size_hook
+        module=imp.load_source('ba_overview_clash',os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),'ba_project_overview.py'))
+        self.overview=module.Overview(self,globals(),False)
         self._ready = True
         self.refresh_grid()
 
@@ -1488,6 +1527,7 @@ class ClashWindow(forms.WPFWindow):
     # ---- lifecycle ------------------------------------------------------------
     @safe
     def window_closed(self, sender, args):
+        self._crop_timer.Stop()
         self._html_export_cancel = True
         if self._store_review_edits():
             self._save_state()
@@ -1716,6 +1756,16 @@ class ClashWindow(forms.WPFWindow):
         a = [self.cat_ids[cb.Tag] for cb in self.chk_a if cb.IsChecked == True]
         b = [self.cat_ids[cb.Tag] for cb in self.chk_b if cb.IsChecked == True]
         lf = set(cb.Tag for cb in self.chk_lf if cb.IsChecked == True)
+        # Explicit checks take priority, including checks hidden by another search.
+        query = self.tb_search_lf.Text.strip().lower()
+        if query and not lf:
+            lf = set(cb.Tag for cb in self.chk_lf if query in unicode(cb.Content).lower())
+            if not lf:
+                self.txt_summary.Text = u'No matching linked families. Change or clear the family search.'
+                return
+        if lf and self.cb_source_b.SelectedIndex == 1:
+            self.txt_summary.Text = u'Set B is host only. Enable links or clear the linked family selection.'
+            return
         if not a or not (b or lf):
             forms.alert('Select at least one category in Set A and one category or '
                         'linked family in Set B.',
@@ -1752,7 +1802,7 @@ class ClashWindow(forms.WPFWindow):
             yield
             ents_a = collect_host_entries(p['cats_a']) if p['source_a'] != 2 else []
             yield
-            ents_b = collect_host_entries(p['cats_b']) if p['source_b'] != 2 else []
+            ents_b = collect_host_entries(p['cats_b']) if p['source_b'] != 2 and not p['lfams'] else []
             a_links = (p['source_a'] != 1 and any(eid_int(c) == LINK_CAT for c in p['cats_a']))
             b_all = any(eid_int(c) == LINK_CAT for c in p['cats_b'])
             b_links = p['source_b'] != 1 and (b_all or bool(p['lfams']))
@@ -1766,7 +1816,10 @@ class ClashWindow(forms.WPFWindow):
                 yield
                 ents_b += collect_link_entries(union_box(ents_a), p['pad'], b_all, p['lfams'],
                                                p['ids_b'] if b_all else None,
-                                               p['link_cats_b'] if b_all else None)
+                                               (p['link_cats_b'] or None) if p['lfams'] else p['link_cats_b'])
+            if p['lfams']:
+                self.txt_summary.Text = u'Set B limited to {0} linked family rows, {1} candidates.'.format(
+                    len(p['lfams']), len(ents_b))
             if not ents_a or not ents_b:
                 self.txt_summary.Text = (u'No elements found in Set {0}. Review source, '
                                          u'categories and loaded link selections.').format(
@@ -1843,6 +1896,7 @@ class ClashWindow(forms.WPFWindow):
                 c.Id = u'C-{0:03d}'.format(n)
                 if review_utils.restore_detected_clash(c, self.state.get(c.Key)):
                     reopened += 1
+            self.overview.refresh(True)
             self.clashes = results
             if reopened:
                 self._save_state()
@@ -1858,6 +1912,8 @@ class ClashWindow(forms.WPFWindow):
                 msg += u' | {0} previously resolved clashes detected again and reopened'.format(reopened)
             if self.cancel_flag:
                 msg += u' | CANCELLED (partial results)'
+            if p['lfams']:
+                msg += u' | Set B restricted to {0} linked family rows'.format(len(p['lfams']))
             if capped:
                 msg += u' | stopped at {0} pairs (limit)'.format(MAX_PAIRS)
             if failed:
@@ -1912,7 +1968,8 @@ class ClashWindow(forms.WPFWindow):
                 if trunc:
                     self.txt_summary.Text += u' | ghost model truncated to {0:,} triangles'.format(
                         CONTEXT_MAX_TRI)
-            self.viewer.fit_all()
+            if self.dg.SelectedItem is None:
+                self.viewer.fit_all()
             if self.visible_clashes:
                 self.txt_empty.Visibility = Visibility.Collapsed
                 self.dg.SelectedIndex = 0       # shows the first clash in the viewer
@@ -1969,6 +2026,7 @@ class ClashWindow(forms.WPFWindow):
             self.cb_group.IsEnabled = bool(groups)
             items = review_utils.visible_rows(rows, mode, self._group_key, self.cb_sort.SelectedIndex)
             self.visible_clashes = items
+            self.overview.refresh()
             self.dg.ItemsSource = None
             self.dg.ItemsSource = items
             counts = [u'{0}: {1}'.format(status, sum(1 for c in self.clashes if c.Status == status))
@@ -1999,6 +2057,8 @@ class ClashWindow(forms.WPFWindow):
         c = self._editing_clash
         if c is None:
             return False
+        if self.viewer.active_key == c.Key and self.chk_restore_view.IsChecked:
+            c.SessionView = self.viewer.capture_viewpoint()
         owner = self.tb_review_owner.Text.strip()
         comment = self.tb_review_comment.Text.strip()
         changed = (owner != c.Owner or comment != c.Comment)
@@ -2021,14 +2081,14 @@ class ClashWindow(forms.WPFWindow):
         if c is None or self.viewer.clash_center is None:
             return
         self._store_review_edits()
-        c.Viewpoint = self.viewer.capture_viewpoint()
+        c.Viewpoint = c.SessionView = self.viewer.capture_viewpoint()
         if self._save_state():
             self.txt_summary.Text = u'Camera saved. It will be restored when you return to this clash.'
 
     @safe
     def load_view_click(self, sender, args):
         c = self.dg.SelectedItem
-        if c is not None and not self.viewer.restore_viewpoint(c.Viewpoint):
+        if c is not None and self.viewer.active_key == c.Key and not self.viewer.restore_viewpoint(c.Viewpoint):
             self.txt_summary.Text = u'No saved camera for this clash. Orbit to the desired view and click Save camera.'
 
     def _move_review(self, step):
@@ -2094,9 +2154,163 @@ class ClashWindow(forms.WPFWindow):
         self._set_status(u'Reviewed')
 
     # ---- selection -> embedded viewer ----------------------------------------------
+    def _load_crop(self, c):
+        self._finish_crop(False)
+        self.edit_box.IsChecked = False
+        self.edit_box.IsEnabled = self.reset_box.IsEnabled = c is not None
+        self.crop_layer.Visibility = Visibility.Collapsed
+
+    @safe
+    def edit_box_click(self, sender, args):
+        v = self.viewer
+        c = self.dg.SelectedItem
+        if not self.edit_box.IsChecked or c is None or v.active_key != c.Key:
+            self._load_crop(c)
+            return
+        # Fit the whole section box between the floating side panels.
+        lo, hi = v.box_limits
+        center = [(lo[i]+hi[i])*0.5 for i in range(3)]
+        radius = max(0.01, 0.5*math.sqrt(sum((hi[i]-lo[i])**2 for i in range(3))))
+        w, h = self.vp_host.ActualWidth, self.vp_host.ActualHeight
+        left = self.pnl_left.ActualWidth if self.pnl_left.Visibility == Visibility.Visible else 0.
+        right = self.pnl_right.ActualWidth if self.pnl_right.Visibility == Visibility.Visible else 0.
+        available = max(100., min(w-left-right-90., h-270.))
+        focal = w / (2.*math.tan(math.radians(v.FOV)*0.5))
+        v.dist = radius * math.sqrt(1. + (2.*focal/available)**2)
+        v.target = v._rel(center)
+        _, side, up = camera_vectors(v.az, v.el)
+        for i in range(3):
+            v.target[i] += ((right-left)*0.5*side[i]+45.*up[i])*v.dist/max(1., focal)
+        self.crop_layer.Visibility = Visibility.Visible
+        v._apply_cam()
+
+    def _face_projection(self, n):
+        # Screen position and perspective derivative per foot along the outward normal.
+        v = self.viewer
+        lo, hi = v.box_limits
+        axis, sign = n//2, (1. if n%2 else -1.)
+        face = [(lo[i]+hi[i])*0.5 for i in range(3)]
+        face[axis] = (hi if sign > 0 else lo)[axis]
+        p = [face[i]-v.origin[i]-v.target[i] for i in range(3)]
+        d, right, up = camera_vectors(v.az, v.el)
+        z = v.dist - sum(p[i]*d[i] for i in range(3))
+        if z <= v.cam.NearPlaneDistance:
+            return None
+        w, h = self.vp_host.ActualWidth, self.vp_host.ActualHeight
+        scale = w / (2.*z*math.tan(math.radians(v.FOV)*0.5))
+        x = scale*sum(p[i]*right[i] for i in range(3))
+        y = -scale*sum(p[i]*up[i] for i in range(3))
+        k = sign*d[axis]/z
+        dx, dy = sign*scale*right[axis]+x*k, -sign*scale*up[axis]+y*k
+        if math.hypot(dx, dy) < 0.16*scale:
+            # Looking down an axis, use separated vertical grips for near/far.
+            x += sign*20.
+            dx, dy, k = 0., -sign*scale, 0.
+        return w*0.5+x, h*0.5+y, dx, dy, k
+
+    @safe
+    def _place_handles(self, *args):
+        if not self.edit_box.IsChecked or self.viewer.active_key is None:
+            return
+        used = []
+        for n, handle in enumerate(self._handles):
+            proj = self._face_projection(n)
+            if proj is None:
+                handle.Visibility = Visibility.Collapsed
+                continue
+            x, y, dx, dy, k = proj
+            angle = math.atan2(dy, dx)
+            for step in range(6):
+                if all(math.hypot(x-a,y-b) >= 31. for a,b in used):
+                    break
+                x += 33.*math.cos(angle)
+                y += 33.*math.sin(angle)
+            used.append((x,y))
+            handle.Visibility = Visibility.Visible
+            handle.RenderTransform.Angle = math.degrees(angle)
+            Canvas.SetLeft(handle, x-15.)
+            Canvas.SetTop(handle, y-15.)
+
+    @safe
+    def grip_down(self, sender, args):
+        args.Handled = True
+        c = self.dg.SelectedItem
+        if c is None or c.Key != self.viewer.active_key or self.viewer.drag is not None:
+            return
+        n = int(sender.Tag)
+        proj = self._face_projection(n)
+        if proj is None or not self.vp_host.CaptureMouse():
+            return
+        lo, hi = self.viewer.box_limits
+        offsets = [value for i in range(3) for value in (c.mn[i]-lo[i], hi[i]-c.mx[i])]
+        self._crop_drag = (n, args.GetPosition(self.vp_host), proj, offsets)
+        self._move_face(args.GetPosition(self.vp_host))
+
+    def _move_face(self, point):
+        n, start, proj, base = self._crop_drag
+        x, y, dx, dy, k = proj
+        travel = ((point.X-start.X)*dx+(point.Y-start.Y)*dy)/max(1.e-10, dx*dx+dy*dy)
+        # Invert perspective from the original press, independent of render rate.
+        value = max(0., base[n]+travel/max(0.05, 1.+k*travel))
+        offsets = list(base)
+        offsets[n] = round(value/MM_TO_FT)*MM_TO_FT
+        self.crop_readout.Text = u'{0}   {1:.0f} mm'.format(('-X','+X','-Y','+Y','-Z','+Z')[n], offsets[n]/MM_TO_FT)
+        self.crop_readout.Visibility = Visibility.Visible
+        Canvas.SetLeft(self.crop_readout, max(0., min(point.X+18., self.vp_host.ActualWidth-125.)))
+        Canvas.SetTop(self.crop_readout, max(0., point.Y-38.))
+        if abs(travel) > 1.e-7 or self._pending_crop is not None or self.dg.SelectedItem.Crop:
+            self._pending_crop = offsets
+            if not self._crop_timer.IsEnabled:
+                self._crop_timer.Start()
+
+    @safe
+    def _apply_crop(self, sender, args):
+        self._crop_timer.Stop()
+        values, self._pending_crop = self._pending_crop, None
+        if values is not None:
+            self._render_crop(values)
+
+    @safe
+    def _crop_capture_lost(self, sender, args):
+        if self._crop_drag is not None:
+            self._finish_crop()
+
+    def _finish_crop(self, commit=True):
+        self._crop_timer.Stop()
+        if self._crop_drag is not None:
+            self._crop_drag = None
+            self.crop_readout.Visibility = Visibility.Collapsed
+            self.vp_host.ReleaseMouseCapture()
+            if commit:
+                self._apply_crop(None, None)
+        self._pending_crop = None
+
+    @safe
+    def reset_crop_click(self, sender, args):
+        self._finish_crop(False)
+        self._render_crop(None)
+        if self.edit_box.IsChecked:
+            self.edit_box_click(None, None)
+
+    def _render_crop(self, offsets):
+        c = self.dg.SelectedItem
+        v = self.viewer
+        if c is None or v.active_key != c.Key:
+            return
+        previous = c.Crop
+        c.Crop = offsets
+        try:
+            if v.show_pair(c, v.active_raw, self._margin_ft(), keep_camera=True):
+                return
+        except Exception:
+            c.Crop = previous
+            raise
+        c.Crop = previous
+        self.txt_summary.Text = u'Crop would hide a clash element. Previous limits kept.'
+
     def _margin_ft(self):
         try:
-            return float(self.tb_margin.Text) * MM_TO_FT
+            return max(0., float(self.tb_margin.Text)) * MM_TO_FT
         except ValueError:
             return 1000 * MM_TO_FT
 
@@ -2108,6 +2322,7 @@ class ClashWindow(forms.WPFWindow):
             self._save_state()
         c = self.dg.SelectedItem
         self._editing_clash = c
+        self._load_crop(c)
         self.clash_info_card.Visibility = Visibility.Visible if c is not None else Visibility.Collapsed
         self.tb_review_owner.Text = c.Owner if c is not None else u''
         self.tb_review_comment.Text = c.Comment if c is not None else u''
@@ -2188,10 +2403,16 @@ class ClashWindow(forms.WPFWindow):
     # ---- viewer mouse / toolbar --------------------------------------------------------
     @safe
     def vp_down(self, sender, args):
-        self.viewer.on_down(args)
+        if self._crop_drag is None:
+            self.viewer.on_down(args)
 
     @safe
     def vp_up(self, sender, args):
+        if self._crop_drag is not None:
+            if args.ChangedButton == MouseButton.Left:
+                self._finish_crop()
+            args.Handled = True
+            return
         self.viewer.on_up(args)
 
     @safe
@@ -2201,11 +2422,20 @@ class ClashWindow(forms.WPFWindow):
 
     @safe
     def vp_move(self, sender, args):
+        if self._crop_drag is not None:
+            if args.LeftButton == MouseButtonState.Pressed:
+                self._move_face(args.GetPosition(self.vp_host))
+            else:
+                self._finish_crop()
+            return
         self.viewer.on_move(args)
 
     @safe
     def vp_wheel(self, sender, args):
-        self.viewer.on_wheel(args)
+        if self._crop_drag is None:
+            self.viewer.on_wheel(args)
+        else:
+            args.Handled = True
 
     @safe
     def tb_zoom_clash(self, sender, args):
@@ -2430,6 +2660,7 @@ class ClashWindow(forms.WPFWindow):
         show = self.pnl_left.Visibility != Visibility.Visible
         self.pnl_left.Visibility = Visibility.Visible if show else Visibility.Collapsed
         self.tab_left.Opacity = 1.0 if show else 0.55
+        self.overview.layout()
         self.cube_sync(self.viewer.az, self.viewer.el)
 
     @safe
@@ -2437,6 +2668,7 @@ class ClashWindow(forms.WPFWindow):
         show = self.pnl_right.Visibility != Visibility.Visible
         self.pnl_right.Visibility = Visibility.Visible if show else Visibility.Collapsed
         self.tab_right.Opacity = 1.0 if show else 0.55
+        self.overview.layout()
         self.cube_sync(self.viewer.az, self.viewer.el)
 
     @safe
@@ -2621,7 +2853,7 @@ class ClashWindow(forms.WPFWindow):
         if not rows:
             forms.alert('Nothing in the current filtered review list to export.', title='Clash Detective')
             return
-        path = forms.save_file(file_ext='csv', default_name='Clash_Review')
+        path = coord.output(self.coordination,'Clash Detective','csv')
         if path:
             write_text(path, review_utils.report_csv(rows))
             self.txt_summary.Text = u'Exported {0} visible clashes with owner and comments to {1}'.format(len(rows), path)
@@ -2669,7 +2901,7 @@ class ClashWindow(forms.WPFWindow):
             forms.alert('There are no clashes in that export scope.',title='Clash Detective')
             return
         self.html_export_menu.IsOpen = False
-        path = forms.save_file(file_ext='html', default_name='Clash_Review')
+        path = coord.output(self.coordination,'Clash Detective','html')
         if path:
             self._html_export_running = True
             self._html_export_cancel = False
@@ -2697,11 +2929,10 @@ class ClashWindow(forms.WPFWindow):
                 finally:
                     release(sols)
             raw = (va,ia,vb,ib)
-        lo = [c.mn[i]-margin for i in range(3)]
-        hi = [c.mx[i]+margin for i in range(3)]
+        lo,hi = crop_bounds(c,margin)
         va,ia = clip_mesh(raw[0],raw[1],lo,hi)
         vb,ib = clip_mesh(raw[2],raw[3],lo,hi)
-        if not ia or not ib:
+        if (not ia or not ib) and not c.Crop:
             return raw
         return va,ia,vb,ib
 
@@ -2723,7 +2954,8 @@ class ClashWindow(forms.WPFWindow):
                 if options['snapshots']:
                     try:
                         raw = self._html_pair_mesh(c,margin)
-                        image = html_snapshot.render_pair(raw,c.Viewpoint if options['saved'] else None)
+                        view = (c.SessionView or c.Viewpoint) if options['saved'] else None
+                        image = html_snapshot.render_pair(raw,view)
                     except Exception as ex:
                         missing += 1
                         error = unicode(ex)
@@ -2736,10 +2968,7 @@ class ClashWindow(forms.WPFWindow):
             stream.Write(review_utils.html_end())
             stream.Dispose()
             stream = None
-            if File.Exists(path):
-                File.Replace(temporary,path,None)
-            else:
-                File.Move(temporary,path)
+            File.Move(temporary,path)
             self.txt_summary.Text = u'Exported {0} clashes to {1}{2}'.format(len(rows),path,
                 u' | {0} snapshot(s) unavailable; see report.'.format(missing) if missing else u'')
         except Exception as ex:
