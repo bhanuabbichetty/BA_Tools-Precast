@@ -1,24 +1,25 @@
 title: Linked Wall Voids
 tooltip: |
-  Tooltip version = 1.0
-  Date    = 10.12.2026
+  NCP-STR-MEP Cutout_V1 | MEP Cutout
   __________________________________
   Description:
 
-  Create face-hosted openings in selected walls from supported cut-out families in linked Revit models.
+  Create NCP-STR-MEP Cutout_V1 openings in selected walls from supported cut-out families in linked Revit models.
 
   This tool allows you to:
   - Use linked instance dimensions.
+  - Set Mold Face on the erection mark side or Back Elevation opposite.
+  - Clear both flags for full openings. Partial cuts require a clear erection mark.
   - Preview placements and see skipped or failed openings in the report.
   __________________________________
   How-to:
 
   -> Select basic walls or their assemblies and click Linked Wall Voids.
-  -> Select the void type if prompted.
+  -> Use the MEP Cutout type loaded in the host project.
   -> Review the preview and confirm the openings.
   __________________________________
   Last update:
-  - [10.12.2026] - Ribbon tooltip updated
+  - Direct corner placement with erection mark protection.
   __________________________________
 author: Bhanu Prakash A
 context: doc-project

@@ -1,4 +1,4 @@
-"""Select host walls and create face-hosted NCP-Void(Instance) openings from supported linked cut-out families."""
+"""Select host walls and create face-hosted NCP-STR-MEP Cutout_V1 openings from supported linked cut-out families."""
 import os
 import imp
 from pyrevit import revit, DB, UI, forms, script
@@ -28,8 +28,8 @@ def report(title, rows, skipped, failed):
     output.print_md('## ' + title)
     if rows:
         output.print_table(table_data=[
-            [r['link'],r['source'],r['wall'],r['length_mm'],r['height_mm'],r['depth_mm'],r['projection_mm'],r.get('edge_trim_mm',0)]
-            for r in rows], columns=['Link','Linked source ID','Selected wall ID','Length mm','Height mm','Depth mm','Face projection mm','Clipped at panel edge mm'])
+            [r['link'],r['source'],r['wall'],r['action'],r['assembly'] if r['assembly'] > 0 else '-',r['length_mm'],r['height_mm'],r['depth_mm'],r['opening_face'],r['projection_mm'],r.get('edge_trim_mm',0)]
+            for r in rows], columns=['Link','Linked source ID','Host wall ID','Action','Assembly ID','Length mm','Height mm','Depth mm','Opening Face','Face projection mm','Clipped at panel edge mm'])
     if skipped or failed:
         output.print_table(table_data=list(skipped)+list(failed), columns=['Linked source ID','Reason'])
 
@@ -65,12 +65,12 @@ def main():
     if not links:
         forms.alert('No supported wall cut-out family was found in the selected or loaded links. Supported families: '+', '.join(SOURCE_FAMILIES), exitscript=True)
     selected_links = [links[k] for k in sorted(links)]
-    types = dict((DB.Element.Name.GetValue(s),s) for s in DB.FilteredElementCollector(doc).OfClass(DB.FamilySymbol) if s.Family.Name == TARGET_FAMILY)
+    types = dict((s.get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM).AsString(),s) for s in DB.FilteredElementCollector(doc).OfClass(DB.FamilySymbol) if s.Family.Name == TARGET_FAMILY)
     if not types:
         forms.alert('Load '+TARGET_FAMILY+' with instance Length, Height and Width parameters.', exitscript=True)
-    base = types.get('MEP=130mm')
+    base = types.get('MEP Cutout')
     if base is None:
-        base = choose(types,'Select NCP-Void(Instance) type')
+        base = choose(types,'Select NCP-STR-MEP Cutout_V1 type')
     if base.Family.FamilyPlacementType != DB.FamilyPlacementType.WorkPlaneBased:
         forms.alert('The target family must support face hosting.', exitscript=True)
     if any(list(base.GetParameters(name)) for name in ['Length','Height','Width']):
@@ -86,16 +86,21 @@ def main():
         forms.alert('No new openings passed the selected-wall preview. No model changes were retained. See the report.', exitscript=True)
     good = set(r['key'] for r in tested)
     ready = [item for item in ready if item['key'] in good]
-    message = ('Selected walls: {}\nMatching openings ready: {}\nSkipped or failed: {}\n\n'
+    existing_count = sum(1 for i in ready if 'existing' in i)
+    message = ('Selected walls: {}\nNew wall cuts: {}\nExisting cutouts to add to assemblies: {}\nSkipped or failed: {}\n\n'
+               'Shared openings use a cut per wall in the same assembly. New cutouts are added to the host assembly.\n'
                'Source links: {}\nLinked dimensions are used without clearance. Small overhangs at panel ends are clipped to the panel edge and reported.\n'
                'Openings are projected onto the intersected wall face; see the report for projection distances.\n'
-               'Schedule Level follows the host wall. The preview was rolled back.\n\nCreate these openings?').format(len(walls),len(ready),len(skipped)+len(failures),
+               'NCP-STR-MEP Cutout_V1 | MF = erection mark side, BE = opposite, Full Opening = both off.\n'
+               'Schedule Level follows the host wall. The preview was rolled back.\n\nApply these changes?').format(len(walls),len(ready)-existing_count,existing_count,len(skipped)+len(failures),
         ', '.join(link.GetLinkDocument().Title for link in selected_links))
     if not forms.alert(message,yes=True,no=True):
         script.exit()
     created, failures = execute(doc,base,ready,preview=False)
-    report('Created {} selected-wall voids; {} failed'.format(len(created),len(failures)),created,[],failures)
-    forms.alert('Created {} wall openings. {} failed. See the report.\nUndo with Ctrl+Z.'.format(len(created),len(failures)))
+    added = sum(1 for r in created if r['action'] == 'Add existing')
+    summary = 'Created {} cuts. Added {} existing cutouts to assemblies. {} failed.'.format(len(created)-added,added,len(failures))
+    report(summary,created,[],failures)
+    forms.alert(summary+' See the report.\nUndo with Ctrl+Z.')
 
 
 try:
